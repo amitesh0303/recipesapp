@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  password  String
+  createdAt DateTime @default(now())
+  recipes   Recipe[]
+}
+
+model Category {
+  id      String   @id @default(uuid())
+  name    String   @unique
+  recipes Recipe[]
+}
+
+model Recipe {
+  id           String       @id @default(uuid())
+  title        String
+  description  String
+  instructions String
+  prepTime     Int
+  cookTime     Int
+  servings     Int
+  difficulty   String       @default("Medium")
+  imageUrl     String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  authorId     String
+  author       User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  categoryId   String?
+  category     Category?    @relation(fields: [categoryId], references: [id])
+
+  ingredients  Ingredient[]
+}
+
+model Ingredient {
+  id       String @id @default(uuid())
+  name     String
+  quantity String
+
+  recipeId String
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
